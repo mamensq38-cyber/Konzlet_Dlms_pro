@@ -699,7 +699,7 @@ async function lgSend(mask){
   st.textContent='Logo terkirim.';toast('Logo tersimpan di alat');try{await gcmd([0x13],2500)}catch(e){}
  }catch(e){fail(e.message)}finally{$$('#lg1,#lg2,#lg3,#lgr').forEach(b=>b.disabled=false)}}
 function buildLogo(){
- $('#lgy').onclick=()=>lgLoad('logo-kzt.webp');
+ $('#lgy').onclick=()=>lgLoad('logo-kzt.png');
  $('#lgf').onclick=()=>$('#lgfi').click();
  $('#lgfi').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);lgLoad(u).then(()=>URL.revokeObjectURL(u));e.target.value=''};
  $('#lgm').onchange=lgDraw;
