@@ -706,7 +706,7 @@ function buildLogo(){
  $('#lg1').onclick=()=>lgSend(1);$('#lg2').onclick=()=>lgSend(2);$('#lg3').onclick=()=>lgSend(3);
  $('#lgr').onclick=async()=>{if(!await modal({title:'Kembalikan logo bawaan?',msg:'Logo kustom boot dan standby dihapus dari alat.',ok:'Reset',danger:true}))return;
   try{const r=await gcmd([0x23,3]);toast(r[1]===0?'Logo kembali ke bawaan':ERR[r[1]]||'Gagal');await gcmd([0x13],2500).catch(()=>{})}catch(e){toast(e.message)}};
- lgDraw();lgLoad('logo-kzt.webp')}
+ lgDraw();lgLoad('logo-kzt.png')}
 
 /* ---------- PASSWORD APLIKASI ---------- */
 const PW={
