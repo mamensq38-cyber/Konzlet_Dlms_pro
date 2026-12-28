@@ -246,6 +246,7 @@ canvas{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:
       </div>
      </div>
      <div>
+      <div class="card needs"><h4>Monitor Alat</h4><div id="mon"><div class="dm">Menunggu data dari alat…</div></div><div class="two" style="margin-top:6px"><button id="monr">Perbarui</button><button id="monp">Reset puncak</button></div></div>
       <div class="card needs"><h4>Logo alat (160&times;128)</h4>
        <canvas id="lgc" width="160" height="128" style="width:min(100%,320px);height:auto;aspect-ratio:160/128;margin:0 auto;image-rendering:auto"></canvas>
        <div class="dm" id="lgi" style="margin:6px 0"></div>
@@ -425,9 +426,37 @@ function onNote(k,d){
  if(k==='R'){for(let i=0;i<6;i++)lv[i]=d[i]/255*60-60}
  else if(k==='P'){spec=d.slice(2);drawSpec()}
  else if(k==='G'){
+  if(d[0]===0xE0&&d[1]===3){monPaket(d);return}
   if(d[0]===0x13&&d[1]===0)parseInfo(d);
   const i=GW.findIndex(w=>w.cmd===d[0]);if(i>=0){const w=GW[i];GW.splice(i,1);clearTimeout(w.t);w.res(d)}}
  else if(k==='T')parseStatus(d)}
+ /* ---------- monitor alat (GET_SYS 0x19) ---------- */
+const MON=new Uint8Array(61),MONF=new Uint8Array(61);let monSibuk=0;
+const monMinta=()=>{if(connected&&ch.G&&Date.now()-monSibuk>900){monSibuk=Date.now();MONF.fill(0);wr(ch.G,new Uint8Array([0x19])).catch(()=>{})}};
+setInterval(()=>{if(PAGE==='sys')monMinta()},2000);
+$('#monr').onclick=()=>{monSibuk=0;monMinta()};
+$('#monp').onclick=()=>{if(ch.G)wr(ch.G,new Uint8Array([0x1A])).then(()=>{toast('Puncak audio direset');monSibuk=0;setTimeout(monMinta,300)}).catch(e=>toast(e.message))};
+function monPaket(d){const off=d[2]|d[3]<<8;for(let i=4;i<d.length&&off+i-4<61;i++){MON[off+i-4]=d[i];MONF[off+i-4]=1}if(MONF.every(x=>x))monTampil()}
+function monTampil(){const d=MON,u16=o=>d[o]|d[o+1]<<8,s16=o=>{const v=u16(o);return v>32767?v-65536:v},u32=o=>(d[o]|d[o+1]<<8|d[o+2]<<16|d[o+3]<<24)>>>0;
+ const kb=v=>v>=1048576?(v/1048576).toFixed(2)+' MB':(v/1024).toFixed(1)+' KB';
+ const up=u32(7),jam=Math.floor(up/3600),mnt=Math.floor(up%3600/60),dtk=up%60;
+ const rst=['Tidak diketahui','Power-on','Reset eksternal','Restart software','Panic / crash','Interrupt watchdog','Task watchdog','Watchdog','Deep sleep','Brownout (tegangan drop)','SDIO'][d[1]]||('Kode '+d[1]);
+ const f=(a,b)=>`<div class="field"><span>${a}</span><b>${b}</b></div>`;
+ $('#mon').innerHTML=
+  f('Suhu chip',(s16(5)/10).toFixed(1).replace('.',',')+' °C')+
+  f('Uptime',jam+'j '+mnt+'m '+dtk+'d')+
+  f('CPU',u16(3)+' MHz · revisi chip '+d[2])+
+  f('Reset terakhir',rst)+
+  f('RAM bebas',kb(u32(15))+' / '+kb(u32(11)))+
+  f('RAM terendah',kb(u32(19))+' · blok terbesar '+kb(u32(23)))+
+  f('PSRAM bebas',kb(u32(31))+' / '+kb(u32(27)))+
+  f('PSRAM terendah',kb(u32(35)))+
+  f('Flash',kb(u32(39)))+
+  f('Sketch',kb(u32(43))+' · sisa ruang '+kb(u32(47)))+
+  f('Blok audio (3 dtk)',u16(51))+
+  f('Puncak audio',u16(53))+
+  f('Durasi buffer',u16(55)+' µs')+
+  f('Sisa stack UI / audio',u16(57)+' / '+u16(59)+' byte')}
 function parseInfo(d){let p=8;const n=d[7];
  INFO.pin=d[2];INFO.authed=d[3];INFO.fs=d[4];INFO.lb=d[5];INFO.ls=d[6];INFO.name=String.fromCharCode(...d.slice(8,8+n));p=8+n;
  if(d.length>=p+6){INFO.w=d[p]|d[p+1]<<8;INFO.h=d[p+2]|d[p+3]<<8;INFO.idle=d[p+4]|d[p+5]<<8;p+=6}
