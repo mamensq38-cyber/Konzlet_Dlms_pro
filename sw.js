@@ -4,7 +4,7 @@ const VERSI = 'dlms-v13';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './apple-touch-icon.png', './favicon.png', './logo-ysn.webp', './logo-ysn.png'
+  './apple-touch-icon.png', './favicon.png', './logo-KZT.webp', './logo-KZT.png'
 ];
 
 self.addEventListener('install', e => {
