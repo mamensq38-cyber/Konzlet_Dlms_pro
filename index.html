@@ -154,14 +154,14 @@ canvas{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:
 
 <!-- ===== SPLASH ===== -->
 <div id="splash" class="scr">
- <img class="lg" src="logo-kzt.webp" alt="kzt Audio Production">
+ <img class="lg" src="logo-kzt.png" alt="kzt Audio Production">
  <div class="ld"><i></i></div>
  <div class="tg" id="sptx">DLMS 2 IN 4 OUT</div>
 </div>
 
 <!-- ===== LOGIN ===== -->
 <div id="login" class="scr" hidden>
- <img class="lg" src="logo-kzt.webp" alt="kzt Audio Production">
+ <img class="lg" src="logo-kzt.png" alt="kzt Audio Production">
  <form id="lf" autocomplete="off">
   <h2>DLMS 2 IN 4 OUT</h2>
   <div class="pw" id="pwrow" hidden><input id="pw" type="password" placeholder="Password aplikasi" autocomplete="off" enterkeyhint="go"><button type="button" id="pwe">Lihat</button></div>
@@ -897,14 +897,14 @@ async function lgSend(mask){
   st.textContent='Logo terkirim.';toast('Logo tersimpan di alat');try{await gcmd([0x13],2500)}catch(e){}
  }catch(e){fail(e.message)}finally{OPBUSY--;$$('#lg1,#lg2,#lg3,#lgr').forEach(b=>b.disabled=false)}}
 function buildLogo(){
- $('#lgy').onclick=()=>lgLoad('logo-kzt.webp');
+ $('#lgy').onclick=()=>lgLoad('logo-kzt.png');
  $('#lgf').onclick=()=>$('#lgfi').click();
  $('#lgfi').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);lgLoad(u).then(()=>URL.revokeObjectURL(u));e.target.value=''};
  $('#lgm').onchange=lgDraw;
  $('#lg1').onclick=()=>lgSend(1);$('#lg2').onclick=()=>lgSend(2);$('#lg3').onclick=()=>lgSend(3);
  $('#lgr').onclick=async()=>{if(!await modal({title:'Kembalikan logo bawaan?',msg:'Logo kustom boot dan standby dihapus dari alat.',ok:'Reset',danger:true}))return;
   try{const r=await gcmd([0x23,3]);toast(r[1]===0?'Logo kembali ke bawaan':ERR[r[1]]||'Gagal');await gcmd([0x13],2500).catch(()=>{})}catch(e){toast(e.message)}};
- lgDraw();lgLoad('logo-kzt.webp')}
+ lgDraw();lgLoad('logo-kzt.png')}
 
 /* ---------- PASSWORD APLIKASI ---------- */
 const PW={
